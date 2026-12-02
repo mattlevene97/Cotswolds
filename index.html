@@ -1,0 +1,116 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cotswolds</title><meta name="theme-color" content="#3b1a63">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cotswolds">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+:root{--bg:#e9dcc0;--card:#f7efdc;--ink:#2e2418;--pur:#4b1e78;--gold:#b8892b;--mut:#7a6a54}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1427;--card:#2a2036;--ink:#f1e9dc;--mut:#b5a692;--gold:#d9b25a}}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.45 Georgia,serif;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 0 90px}
+main,#mapw{max-width:560px;margin:auto;padding:14px}
+h1{font-size:26px;margin:6px 0;text-align:center}h2{font-size:15px;color:var(--mut);margin:18px 0 4px;font-style:italic;font-weight:normal}
+.card{background:var(--card);border-radius:18px;padding:14px;margin:10px 0;border:1px solid #0001}
+.cur{border:2px solid var(--gold)}.t{color:var(--pur);font-weight:bold}.mut{color:var(--mut);font-size:14px}
+@media(prefers-color-scheme:dark){.t{color:#c9a8ee}}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+a.b{padding:7px 12px;border-radius:20px;background:#33ccff;color:#012;text-decoration:none;font:14px sans-serif}
+a.g{background:#1a73e8;color:#fff}a.c{background:#2e7d32;color:#fff}
+.tag{font:12px sans-serif;background:var(--gold);color:#1e1200;border-radius:10px;padding:2px 8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--pur);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:10px 0;background:none;border:0;color:#d9c9ee;font:12px sans-serif}
+nav button.on{color:#f0cd6e;font-weight:bold}nav span{display:block;font-size:20px}
+.hero{text-align:center}.hero svg{width:100%;max-height:170px}
+.wx{display:flex;gap:8px;overflow-x:auto}.wx div{flex:1;min-width:84px;text-align:center;background:var(--card);border-radius:14px;padding:8px;font:13px sans-serif}
+#map{height:calc(100vh - 190px);border-radius:16px}
+.z{animation:f 3s infinite;font:bold 22px sans-serif;fill:#fff}@keyframes f{50%{transform:translateY(-8px);opacity:.3}}
+@media(prefers-reduced-motion:reduce){.z{animation:none}}
+.big{font-size:32px;color:var(--pur);font-weight:bold;text-align:center}
+@media(prefers-color-scheme:dark){.big{color:#f0cd6e}}
+</style></head><body>
+<main id="app"></main><div id="mapw" style="display:none"><div id="map"></div></div><nav id="nav"></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+const COT='<svg viewBox="0 0 300 150"><rect width="300" height="150" fill="#bcd7ee" rx="12"/><circle cx="250" cy="30" r="16" fill="#ffd966"/><rect x="60" y="70" width="180" height="70" fill="#d8b878"/><polygon points="45,75 150,20 255,75" fill="#6b4a3a"/><rect x="195" y="25" width="16" height="35" fill="#a98f62"/><rect x="135" y="95" width="30" height="45" fill="#4b1e78"/><rect x="80" y="90" width="30" height="25" fill="#fff6c8" stroke="#6b4a3a" stroke-width="3"/><rect x="190" y="90" width="30" height="25" fill="#fff6c8" stroke="#6b4a3a" stroke-width="3"/><rect y="138" width="300" height="12" fill="#7fb069"/></svg>';
+const MOON='<svg viewBox="0 0 300 120"><rect width="300" height="120" fill="#1b1445" rx="12"/><circle cx="130" cy="60" r="34" fill="#f4e3a1"/><circle cx="148" cy="52" r="30" fill="#1b1445"/><text class="z" x="190" y="65">Z</text><text class="z" x="215" y="48" style="animation-delay:1s">z</text><text class="z" x="237" y="33" style="animation-delay:2s">z</text></svg>';
+const SKI='<svg viewBox="0 0 300 150"><rect width="300" height="150" fill="#9ec9f0" rx="12"/><circle cx="60" cy="28" r="12" fill="#fff6c8"/><polygon points="0,150 90,40 150,110 210,30 300,150" fill="#dfe9f4"/><polygon points="90,40 70,72 112,66" fill="#fff"/><polygon points="210,30 188,64 232,60" fill="#fff"/><circle cx="150" cy="104" r="6" fill="#4b1e78"/><path d="M142 130l22-20" stroke="#4b1e78" stroke-width="4"/></svg>';
+const D=["2026-12-04","2026-12-05","2026-12-06"],$=s=>document.querySelector(s);
+// key:[name,town,address(for Waze/Maps),lat,lon (map pin, approximate)]
+const L_={airbnb:["Airbnb","Avening","41 Nags Head Lane, Avening, Gloucestershire",51.679,-2.185],
+jolly:["Jolly Nice Farm","Frampton Mansell","Jolly Nice Farm Shop, Frampton Mansell, Stroud GL6 8HZ",51.722,-2.085],
+bell:["The Bell Inn","Avening","The Bell Inn, 29 High Street, Avening GL8 8NF",51.679,-2.186],
+henrys:["Henry's Bakehouse Cafe","Minchinhampton","Henry's Bakehouse Cafe, Minchinhampton",51.701,-2.189],
+longstone:["Minchinhampton Longstone","Minchinhampton","51.69727,-2.16851",51.69727,-2.16851],
+tump:["Windmill Tump","Rodmarton","Windmill Tump Long Barrow, Oathill Lane, Rodmarton GL7 6PU",51.6739,-2.0969],
+weigh:["The Weighbridge Inn","Longfords","The Weighbridge Inn, Longfords, Minchinhampton, Gloucestershire GL6 9AL",51.694,-2.208],
+tetbury:["Tetbury","Town centre","Tetbury town centre, Gloucestershire",51.6384,-2.1625],
+west:["Westonbirt Arboretum","Tetbury","Westonbirt Arboretum, Tetbury GL8 8QS",51.607,-2.205],
+nails:["Nailsworth","Town centre","Nailsworth town centre, Gloucestershire",51.6935,-2.2178],
+cat:["The Cat and Custard Pot","Shipton Moyne","The Cat and Custard Pot, The Street, Shipton Moyne GL8 8PN",51.6074,-2.1717],
+bibury:["Arlington Row","Bibury","Arlington Row, Bibury, Gloucestershire",51.7599,-1.8337],
+burford:["Burford","Town centre","Burford town centre, Oxfordshire",51.8087,-1.6384],
+bicv:["Bicester Village","Bicester","Bicester Village, Bicester OX26 6WD",51.8999,-1.1539],
+night:["The Nightingale","Bicester","The Nightingale, 10 Nightingale Place, Bicester OX26 6XX",51.887,-1.12]};
+const T=(d,t)=>+new Date(D[d]+"T"+t+":00");
+const I=(d,s,e,k,a,o={})=>({d,s,e,k,a,...o,S:T(d,s),E:e=="late"?T(d,"00:00")+25*36e5:T(d,e)});
+const B="Reservation made · 2 people";
+const A=[
+I(0,"12:00","15:00","airbnb","Drive to the Airbnb",{em:"🚗"}),
+I(0,"15:00","16:00","airbnb","Check in, settle in and get ready for Jolly Nice Farm",{em:"🔑"}),
+I(0,"16:00","16:15","jolly","Drive to Jolly Nice Farm",{em:"🚗"}),
+I(0,"16:15","16:30","jolly","Reindeer feeding",{em:"🦌",n:B}),
+I(0,"16:45","17:45","jolly","Ice skating",{em:"⛸️",n:B}),
+I(0,"18:00","19:30","airbnb","Back at the Airbnb",{em:"🏡"}),
+I(0,"20:00","21:30","bell","Dinner",{em:"🍽️",n:B,p:"+441453836453"}),
+I(0,"22:00","late","airbnb","Board Games and Chill",{em:"🎲"}),
+I(1,"10:00","10:30","henrys","Breakfast: coffee and pastries",{em:"🥐",n:"Walk-ins only",p:"+441453703269"}),
+I(1,"10:45","11:00","longstone","Walk around prehistoric site",{em:"🗿"}),
+I(1,"11:15","12:45","tump","Walk around prehistoric site and longer trail walk",{em:"🥾"}),
+I(1,"13:15","14:15","weigh","Lunch: famous pies",{em:"🥧",n:"Booked for 13:15 · 2 people",p:"+441453796358"}),
+I(1,"14:30","16:00","tetbury","Shops, Highgrove shop, antiques",{em:"🛍️",x:"west"}),
+I(1,"16:15","17:30","nails","Christmas lights and boutiques",{em:"✨"}),
+I(1,"17:45","20:15","airbnb","Relax, games and prep for dinner",{em:"🏡"}),
+I(1,"20:30","22:00","cat","Dinner",{em:"🍽️",n:"Booked for 20:30 · 2 people",p:"+441666880249"}),
+I(1,"22:00","late","airbnb","Board Games and Chill",{em:"🎲"}),
+I(2,"09:30","10:00","airbnb","Pack up and check out",{em:"🧳"}),
+I(2,"10:00","10:30","bibury","Scenic Cotswolds drive",{em:"🚗"}),
+I(2,"10:30","10:45","bibury","Drive past the cottages, then on to Burford",{em:"🏘️",via:1}),
+I(2,"11:00","11:30","burford","Walk through the festive high street",{em:"🎄"}),
+I(2,"12:30","16:00","bicv","Shopping",{em:"🛍️"}),
+I(2,"16:00","18:30","night","Tottenham vs Arsenal",{em:"⚽",n:B,p:"+441869369291"})];
+const e_=encodeURIComponent,ll=k=>/^[\d.,-]+$/.test(L_[k][2]);
+const wz=k=>"https://waze.com/ul?"+(ll(k)?"ll=":"q=")+e_(L_[k][2])+"&navigate=yes";
+const gm=k=>"https://www.google.com/maps/search/?api=1&query="+e_(L_[k][2]);
+function lk(it,k){let g=gm(k);if(it.via)g="https://www.google.com/maps/dir/?api=1&destination="+e_(L_.burford[2])+"&waypoints="+e_(L_[k][2]);
+return `<a class="b" href="${wz(k)}">🚗 Waze</a><a class="b g" href="${g}">📍 Maps</a>`+(it.p?`<a class="b c" href="tel:${it.p}">📞 Call</a>`:"")}
+const card=(it,cur)=>it?`<div class="card ${cur?"cur":""}"><div class="t">${it.em} ${it.s} – ${it.e}</div><b>${L_[it.k][0]}</b> <span class="mut">${L_[it.k][1]}</span><div>${it.a}</div>${it.n?`<span class="tag">${it.n}</span>`:""}<div class="row">${lk(it,it.k)}</div>${it.x?`<div class="mut" style="margin-top:8px">Optional: ${L_[it.x][0]}</div><div class="row">${lk({},it.x)}</div>`:""}</div>`:"";
+const sec=(t,it,c)=>it?`<h2>${t}</h2>`+card(it,c):"";
+const dn=["Fri","Sat","Sun"],ic=c=>c<1?"☀️":c<4?"⛅":c<50?"🌫️":c<70?"🌧️":c<80?"❄️":c<90?"🌦️":"⛈️";
+let W=null,tab=0,map;
+const wDay=i=>{if(!W||!W.daily)return"";const d=W.daily;return `<div>${dn[i]}<br>${ic(d.weather_code[i])}<br>${Math.round(d.temperature_2m_max[i])}°/${Math.round(d.temperature_2m_min[i])}°<br>💧${d.precipitation_probability_max[i]}%</div>`};
+const wNow=()=>W&&W.current?`<div><b>Now</b><br>${ic(W.current.weather_code)}<br>${Math.round(W.current.temperature_2m)}°</div>`:"";
+const homeBtn=()=>`<div class="card hero"><a href="${wz("airbnb")}">${COT}</a><h1>Take us home</h1><div class="row" style="justify-content:center">${lk({},"airbnb")}</div></div>`;
+function home(n){const T0=A[0].S,T1=A[A.length-1].E;
+if(n<T0)return `<div class="card"><div class="mut" style="text-align:center">Cotswolds weekend starts in</div><div class="big" id="cd" data-t="${T0}"></div></div>`+homeBtn();
+if(n>=T1)return `<div class="card hero">${SKI}<h1>Thank you for coming,<br>See you in Bansko ⛷️</h1><div class="big" id="cd" data-t="${+new Date("2027-03-11T00:00:00")}"></div><div class="mut">until 11 March</div></div>`;
+const c=A.find(i=>n>=i.S&&n<i.E),i0=A.indexOf(c);let p,x;
+if(c){p=A[i0-1];x=A[i0+1]}else{x=A.find(i=>i.S>n);p=A[A.indexOf(x)-1]}
+const sl=!c&&x&&p&&p.d!=x.d&&n<x.S-36e5,ti=Math.min(2,Math.max(0,Math.floor((n-T(0,"00:00"))/864e5)));
+let w=wNow();for(let i=ti;i<3;i++)w+=wDay(i);
+return `<h1>What's Now</h1>`+homeBtn()+(w?`<div class="wx">${w}</div>`:"")+(sl?`<div class="card hero">${MOON}<b>Sleeping… 😴</b></div>`:"")+sec("Previous",p)+sec("Now",c,1)+sec("Next",x)}
+function day(d,n){return `<h1>${["Friday","Saturday","Sunday"][d]} ${d+4} Dec</h1><div class="wx">${wDay(d)}</div>`+A.filter(i=>i.d==d).map(i=>card(i,n>=i.S&&n<i.E)).join("")}
+function render(){const n=Date.now(),m=tab==4;$("#mapw").style.display=m?"block":"none";$("#app").style.display=m?"none":"block";
+if(m){if(map)setTimeout(()=>map.invalidateSize(),50)}else $("#app").innerHTML=tab?day(tab-1,n):home(n);
+document.querySelectorAll("nav button").forEach((b,i)=>b.className=i==tab?"on":"")}
+$("#nav").innerHTML=["⏱️|Now","📅|Fri","📅|Sat","📅|Sun","🗺️|Map"].map((t,i)=>`<button onclick="tab=${i};render()"><span>${t.split("|")[0]}</span>${t.split("|")[1]}</button>`).join("");
+try{map=L.map("map").setView([51.7,-2],9);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
+const ks=Object.keys(L_);ks.forEach(k=>L.marker([L_[k][3],L_[k][4]]).addTo(map).bindPopup(`<b>${L_[k][0]}</b><br>${L_[k][1]}<div class="row">${lk({},k)}</div>`));
+map.fitBounds(ks.map(k=>[L_[k][3],L_[k][4]]));map.locate().on("locationfound",e=>L.circleMarker(e.latlng,{radius:8}).addTo(map))}catch(e){}
+const wu=(la,lo,x)=>`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&timezone=Europe%2FLondon&${x}`,J=async u=>{try{return await(await fetch(u)).json()}catch(e){}};
+(async()=>{W=await J(wu(51.68,-2.18,`current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&start_date=${D[0]}&end_date=${D[2]}`));render();
+navigator.geolocation&&navigator.geolocation.getCurrentPosition(async p=>{const c=await J(wu(p.coords.latitude,p.coords.longitude,"current=temperature_2m,weather_code"));if(c&&c.current&&W){W.current=c.current;render()}})})();
+setInterval(()=>{const e=$("#cd");if(e){const s=Math.max(0,(e.dataset.t-Date.now())/1e3|0);e.textContent=`${s/86400|0}d ${s/3600%24|0}h ${s/60%60|0}m ${s%60}s`}},1000);
+setInterval(()=>{if(tab<4)render()},30000);render();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>
