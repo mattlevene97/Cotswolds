@@ -33,6 +33,7 @@ nav button.on{color:#f0cd6e;font-weight:bold}nav span{display:block;font-size:20
 .sf{animation:sf 4s linear infinite}@keyframes sf{to{transform:translateY(150px)}}
 .skr{animation:skr 5s linear infinite}@keyframes skr{from{transform:translate(160px,60px)}to{transform:translate(250px,140px)}}
 @media(prefers-reduced-motion:reduce){.sm,.tw,.sf,.skr{animation:none}}
+.me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px #1a73e855}
 </style></head><body>
 <main id="app"></main><div id="mapw" style="display:none"><div id="map"></div></div><nav id="nav"></nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
@@ -84,27 +85,46 @@ I(2,"10:30","10:45","bibury","Drive past the cottages, then on to Burford",{em:"
 I(2,"11:00","11:30","burford","Walk through the festive high street",{em:"🎄"}),
 I(2,"12:30","16:00","bicv","Shopping",{em:"🛍️"}),
 I(2,"16:00","18:30","night","Tottenham vs Arsenal",{em:"⚽",n:B,p:"+441869369291"})];
+A.forEach((x,i)=>x.i=i);
 const e_=encodeURIComponent,ll=k=>/^[\d.,-]+$/.test(L_[k][2]);
 const wz=k=>"https://waze.com/ul?"+(ll(k)?"ll=":"q=")+e_(L_[k][2])+"&navigate=yes";
 const gm=k=>"https://www.google.com/maps/search/?api=1&query="+e_(L_[k][2]);
 function lk(it,k){let g=gm(k);if(it.via)g="https://www.google.com/maps/dir/?api=1&destination="+e_(L_.burford[2])+"&waypoints="+e_(L_[k][2]);
 return `<a class="b" href="${wz(k)}">🚗 Waze</a><a class="b g" href="${g}">📍 Maps</a>`+(it.p?`<a class="b c" href="tel:${it.p}">📞 Call</a>`:"")}
-const card=(it,cur)=>it?`<div class="card ${cur?"cur":""}"><div class="t">${it.em} ${it.s} – ${it.e}</div><b>${L_[it.k][0]}</b> <span class="mut">${L_[it.k][1]}</span><div>${it.a}</div>${it.n?`<span class="tag">${it.n}</span>`:""}<div class="row">${lk(it,it.k)}</div>${it.x?`<div class="mut" style="margin-top:8px">Optional: ${L_[it.x][0]}</div><div class="row">${lk({},it.x)}</div>`:""}</div>`:"";
+const G=k=>{try{return localStorage.getItem(k)||""}catch(e){return""}},P=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const F={tump:"A Neolithic long barrow, over 5,000 years old.",bibury:"Arlington Row began as a medieval wool store and became weavers' cottages in the 17th century. It's now National Trust.",burford:"A medieval wool town whose steep High Street runs down to the River Windrush.",tetbury:"The 17th-century Market House stands on stone pillars in the middle of town, and Highgrove is nearby.",nails:"A former cloth-mill town in a steep valley.",bell:"Avening's church has Norman origins and is linked by tradition to Queen Matilda, wife of William the Conqueror.",longstone:"A standing stone left from a Neolithic burial mound.",weigh:"Known for its 2-in-1 pie.",west:"Westonbirt Arboretum was started in 1829 by Robert Holford."};
+const rt=i=>{const r=+G("r"+i);return[1,2,3,4,5].map(n=>`<span onclick="rate(${i},${n},this)" style="font-size:26px;color:#d9a520">${n<=r?"★":"☆"}</span>`).join("")};
+function rate(i,n,el){P("r"+i,+G("r"+i)==n?0:n);el.parentNode.innerHTML=rt(i)}
+const card=(it,cur)=>{if(!it)return"";const i=it.i,k=it.k,ra=!["🚗","🔑","🏡","🧳","🎲"].includes(it.em),pr=W&&W.daily?W.daily.precipitation_probability_max[1]:0,rain=k=="tump"&&pr>=50;
+return `<div class="card ${cur?"cur":""}"><div class="t">${it.em} ${it.s} – ${it.e}</div><b>${L_[k][0]}</b> <span class="mut">${L_[k][1]}</span><div>${it.a}</div>${it.n?`<span class="tag">${it.n}</span>`:""}<div class="row">${lk(it,k)}</div>${it.x?`<div class="mut" style="margin-top:8px">Optional: ${L_[it.x][0]}</div><div class="mut">${F[it.x]}</div><div class="row">${lk({},it.x)}</div>`:""}${rain?`<div class="tag" style="display:block;margin-top:8px;border-radius:10px;padding:6px 8px">☔ Rain likely (${pr}%). Plan B: keep the barrow to 15 minutes, then head to Tetbury's indoor antique shops early.</div>`:""}${F[k]?`<details><summary>💡 Did you know</summary>${F[k]}</details>`:""}${ra?`<div>${rt(i)}</div>`:""}<details><summary>📝 Notes${G("n"+i)?" ✓":""}</summary><textarea oninput="P('n${i}',this.value)" rows="3" style="width:100%;font:16px sans-serif;background:transparent;color:inherit">${esc(G("n"+i))}</textarea></details></div>`};
 const sec=(t,it,c)=>it?`<h2>${t}</h2>`+card(it,c):"";
 const dn=["Fri","Sat","Sun"],ic=c=>c<1?"☀️":c<4?"⛅":c<50?"🌫️":c<70?"🌧️":c<80?"❄️":c<90?"🌦️":"⛈️";
-let W=null,tab=0,map,BD,fit=0;
-const wDay=i=>{if(!W||!W.daily)return"";const d=W.daily;return `<div>${dn[i]}<br>${ic(d.weather_code[i])}<br>${Math.round(d.temperature_2m_max[i])}°/${Math.round(d.temperature_2m_min[i])}°<br>💧${d.precipitation_probability_max[i]}%</div>`};
-const wNow=()=>W&&W.current?`<div><b>Now</b><br>${ic(W.current.weather_code)}<br>${Math.round(W.current.temperature_2m)}°</div>`:"";
+let W=null,WB=null,CUR=null,TOWN='',tab=0,map,BD,fit=0,POS,me;
+const wDay=i=>{const b=i==2&&WB&&WB.daily,d=b||(W&&W.daily);if(!d)return"";const j=b?0:i;return `<div>${dn[i]}<br>${ic(d.weather_code[j])}<br>${Math.round(d.temperature_2m_max[j])}°/${Math.round(d.temperature_2m_min[j])}°<br>💧${d.precipitation_probability_max[j]}%</div>`};
+const wLab=k=>`<div class="mut" style="margin:4px 0 8px;text-align:center">${k?`📍 Now: ${TOWN||"Avening"} · `:""}Fri–Sat: Avening · Sun: Bicester</div>`;
+const wNow=()=>{const c=CUR||(W&&W.current);return c?`<div><b>Now</b><br>${ic(c.weather_code)}<br>${Math.round(c.temperature_2m)}°</div>`:""};
 const homeBtn=()=>`<div class="card hero"><a href="${wz("airbnb")}">${COT}</a><h1>Take us home</h1><div class="row" style="justify-content:center">${lk({},"airbnb")}</div></div>`;
+const sun=d=>{const b=d==2&&WB&&WB.daily,x=b||(W&&W.daily);if(!x||!x.sunrise)return"";const j=b?0:d;return `<div class="mut" style="text-align:center">🌅 ${x.sunrise[j].slice(11,16)} · 🌇 ${x.sunset[j].slice(11,16)}</div>`};
+const SD={a:"Player 1",b:"Player 2",x:0,y:0},SC=()=>{try{return Object.assign({},SD,JSON.parse(G("sc")))}catch(e){return{...SD}}};
+function scHtml(){const s=SC();return `<div style="display:flex;gap:10px;text-align:center">${[["a","x"],["b","y"]].map(([n,v])=>`<div style="flex:1"><input value="${esc(s[n])}" onchange="sc('${n}',this.value,1)" style="width:100%;text-align:center;font:16px Georgia;background:transparent;color:inherit;border:0;border-bottom:1px solid"><div class="big">${s[v]}</div><div class="row" style="justify-content:center"><a class="b" onclick="sc('${v}',-1)">−1</a><a class="b g" onclick="sc('${v}',1)">+1</a></div></div>`).join("")}</div><div class="row" style="justify-content:center"><a class="b" onclick="sc('r')">Reset</a></div>`}
+function sc(k,v,t){const s=SC();if(k=="r")s.x=s.y=0;else s[k]=t?v:s[k]+v;P("sc",JSON.stringify(s));if(!t)$("#sc").innerHTML=scHtml()}
+const Q=["What's your favourite memory of us so far?","Would you rather live in a Cotswold cottage or a Bansko chalet?","20 questions: I'm thinking of an animal.","Where should our next trip after Bansko be?","What's the best meal you've ever had?","Would you rather ski or snowboard for life?","Name a song that reminds you of us.","What would your dream day look like, start to finish?","If we won the lottery tomorrow, what would we do first?","Describe our weekend in three words each, then compare.","Two truths and a lie: three facts each, spot the false one.","Alphabet game: name a place for each letter in turn.","Would you rather eat pies or pastries for the rest of your life?","What's something new you want to try this year?","Which stop has been your favourite so far, and why?"];
+const games=()=>`<details class="card"><summary><b>🎮 Games</b></summary><h2>Scores</h2><div id="sc">${scHtml()}</div><h2>Journey game</h2><a class="b" onclick="$('#q').textContent=Q[Math.random()*Q.length|0]">🎲 Give me one</a><div id="q" style="margin-top:8px"></div></details>`;
+const PK=["Ski jacket and trousers","Thermals","Ski socks","Gloves and beanie","Goggles and sunglasses","Helmet (or hire one)","Sunscreen and lip balm","Passports","Winter-sports travel insurance","Chargers and plug adaptor","Swimwear for the spa","Après-ski shoes"];
+const pack=()=>`<div class="card"><b>🎿 Bansko packing list</b>${PK.map((t,i)=>`<div><label><input type="checkbox" ${G("p"+i)?"checked":""} onchange="P('p${i}',this.checked?1:'')"> ${t}</label></div>`).join("")}</div>`;
+const LN=[[T(0,"20:00"),"Friday 20:00","I can't wait to put my Bell Inn you"],[T(1,"10:00"),"Saturday 10:00","Hopefully the pastry is cream filled with extra glaze"],[T(1,"20:00"),"Saturday 20:00","I can't believe it has been six months to the second since I first saw that awkward girl at the comedy club. Little did I know then how perfect you would be for me. As the night grew, I slowly realised how amazing you are and the feeling of love was already growing. Each and every date since I still have that feeling of loving you more and more. I cannot wait for the future and to see our infinite love keep growing"],[T(1,"21:30"),"Saturday 21:30","Let's eat quick so I can put my face in the Cat's Custard Pot"],[T(2,"10:00"),"Sunday 10:00","After all this time driving you, I think you should ride me"],[T(2,"16:00"),"Sunday 16:00","Hopefully spurs & I can sneak one in round the back"]];
+const newN=n=>LN.filter(x=>n>=x[0]&&n-x[0]<108e5).map(x=>`<details class="card cur"><summary><b>😈 A naughty note just unlocked. Tap to read</b></summary>${esc(x[2])}</details>`).join("");
+const notes=n=>`<h2>😈 Naughty Notes</h2>`+LN.map(x=>n>=x[0]?`<details class="card"><summary>😈 Unlocked ${x[1]}</summary>${esc(x[2])}</details>`:`<div class="card mut">🔒 Unlocks ${x[1]}</div>`).join("");
 function home(n){const T0=A[0].S,T1=A[A.length-1].E;
-if(n<T0)return `<div class="card"><div class="mut" style="text-align:center">Cotswolds weekend starts in</div><div class="big" id="cd" data-t="${T0}"></div></div>`+(W&&W.daily?`<div class="wx">${wDay(0)+wDay(1)+wDay(2)}</div>`:"")+homeBtn();
-if(n>=T1)return `<div class="card hero">${SKI}<h1>Thank you for coming,<br>See you in Bansko ⛷️</h1><div class="big" id="cd" data-t="${+new Date("2027-03-11T00:00:00")}"></div><div class="mut">until 11 March</div></div>`;
+if(n<T0)return `<div class="card"><div class="mut" style="text-align:center">Cotswolds weekend starts in</div><div class="big" id="cd" data-t="${T0}"></div></div>`+(W&&W.daily?`<div class="wx">${wDay(0)+wDay(1)+wDay(2)}</div>`+wLab(0):"")+homeBtn()+notes(n)+games();
+if(n>=T1)return `<div class="card hero">${SKI}<h1>Thank you for coming,<br>See you in Bansko ⛷️</h1><div class="big" id="cd" data-t="${+new Date("2027-03-11T00:00:00")}"></div><div class="mut">until 11 March</div><div class="row" style="justify-content:center"><a class="b g" href="https://www.ryanair.com">✈️ Book flights</a><a class="b" href="https://www.airbnb.co.uk/rooms/1339950619556163528?unique_share_id=7275d35f-cd41-4c4f-b850-9ccf43a2d8b0&amp;viralityEntryPoint=1&amp;s=76">🏠 View the Airbnb</a></div></div>`+pack();
 const c=A.find(i=>n>=i.S&&n<i.E),i0=A.indexOf(c);let p,x;
 if(c){p=A[i0-1];x=A[i0+1]}else{x=A.find(i=>i.S>n);p=A[A.indexOf(x)-1]}
 const sl=!c&&x&&p&&p.d!=x.d&&n<x.S-36e5,ti=Math.min(2,Math.max(0,Math.floor((n-T(0,"00:00"))/864e5)));
 let w=wNow();for(let i=ti;i<3;i++)w+=wDay(i);
-return `<h1>What's Now</h1>`+homeBtn()+(w?`<div class="wx">${w}</div>`:"")+(sl?`<div class="card hero">${MOON}<b>Sleeping… 😴</b></div>`:"")+sec("Previous",p)+sec("Now",c,1)+sec("Next",x)}
-function day(d,n){return `<h1>${["Friday","Saturday","Sunday"][d]} ${d+4} Dec</h1><div class="wx">${wDay(d)}</div>`+A.filter(i=>i.d==d).map(i=>card(i,n>=i.S&&n<i.E)).join("")}
+return `<h1>What's Now</h1>`+homeBtn()+(w?`<div class="wx">${w}</div>`+wLab(1):"")+newN(n)+(sl?`<div class="card hero">${MOON}<b>Sleeping… 😴</b></div>`:"")+sec("Previous",p)+sec("Now",c,1)+sec("Next",x)+notes(n)+games()}
+function day(d,n){return `<h1>${["Friday","Saturday","Sunday"][d]} ${d+4} Dec</h1><div class="mut" style="text-align:center">Weather in ${d==2?"Bicester":"Avening"}</div><div class="wx">${wDay(d)}</div>${sun(d)}`+A.filter(i=>i.d==d).map(i=>card(i,n>=i.S&&n<i.E)).join("")}
 function render(){const n=NOW(),m=tab==4;$("#mapw").style.display=m?"block":"none";$("#app").style.display=m?"none":"block";
 if(m){if(map)setTimeout(()=>{map.invalidateSize();if(!fit){map.fitBounds(BD,{padding:[25,25]});fit=1}},50)}else $("#app").innerHTML=tab?day(tab-1,n):home(n);
 document.querySelectorAll("nav button").forEach((b,i)=>b.className=i==tab?"on":"")}
@@ -112,11 +132,13 @@ $("#nav").innerHTML=["⏱️|Now","📅|Fri","📅|Sat","📅|Sun","🗺️|Map"
 if(q.has("t")||q.has("test")){const b=document.createElement("div");b.style.cssText="background:#b8892b;color:#000;padding:6px;font:13px sans-serif;text-align:center";b.innerHTML='Test time: <input type="datetime-local" id="tt"> <button onclick="OFF=0;render()">Real time</button>';document.body.prepend(b);$("#tt").onchange=e=>{OFF=+new Date(e.target.value)-Date.now();render()}}
 try{map=L.map("map").setView([51.7,-2],9);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
 const ks=Object.keys(L_);ks.forEach(k=>L.marker([L_[k][3],L_[k][4]]).addTo(map).bindPopup(`<b>${L_[k][0]}</b><br>${L_[k][1]}<div class="row">${lk({},k)}</div>`));
-BD=ks.map(k=>[L_[k][3],L_[k][4]]);map.locate().on("locationfound",e=>L.circleMarker(e.latlng,{radius:8}).addTo(map))}catch(e){}
+BD=ks.map(k=>[L_[k][3],L_[k][4]]);const C=L.control({position:"topright"});C.onAdd=()=>{const b=L.DomUtil.create("button");b.textContent="📍 Me";b.style.cssText="padding:8px 12px;border-radius:20px;border:0;background:#4b1e78;color:#fff;font:14px sans-serif";b.onclick=e=>{L.DomEvent.stopPropagation(e);POS?map.setView(POS,13):alert("Waiting for your location. Check that location is allowed for this page.")};return b};C.addTo(map)}catch(e){}
 const wu=(la,lo,x)=>`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&timezone=Europe%2FLondon&${x}`,J=async u=>{try{return await(await fetch(u)).json()}catch(e){}};
-(async()=>{W=await J(wu(51.68,-2.18,`current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&start_date=${D[0]}&end_date=${D[2]}`));render();
-navigator.geolocation&&navigator.geolocation.getCurrentPosition(async p=>{const c=await J(wu(p.coords.latitude,p.coords.longitude,"current=temperature_2m,weather_code"));if(c&&c.current&&W){W.current=c.current;render()}})})();
+const AD="current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&start_date="+D[0]+"&end_date="+D[2];
+function youAt(p){POS=[p.coords.latitude,p.coords.longitude];if(map){if(me)me.setLatLng(POS);else me=L.marker(POS,{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[20,20]})}).addTo(map).bindPopup("You are here")}}
+(async()=>{W=await J(wu(51.68,-2.18,AD));render();WB=await J(wu(51.9,-1.15,"daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&start_date="+D[2]+"&end_date="+D[2]));render()})();
+let first=1;navigator.geolocation&&navigator.geolocation.watchPosition(async p=>{youAt(p);if(first){first=0;const [c,r]=await Promise.all([J(wu(POS[0],POS[1],"current=temperature_2m,weather_code")),J(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${POS[0]}&longitude=${POS[1]}&localityLanguage=en`)]);if(c&&c.current)CUR=c.current;if(r)TOWN=r.locality||r.city||"";render()}},()=>{},{enableHighAccuracy:true});
 setInterval(()=>{const e=$("#cd");if(e){const s=Math.max(0,(e.dataset.t-NOW())/1e3|0);e.textContent=`${s/86400|0}d ${s/3600%24|0}h ${s/60%60|0}m ${s%60}s`}},1000);
-setInterval(()=>{if(tab<4)render()},30000);render();
+setInterval(()=>{if(tab<4&&!document.activeElement.matches("textarea,input")&&!document.querySelector("details[open]"))render()},30000);render();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
 </script></body></html>
