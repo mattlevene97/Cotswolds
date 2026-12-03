@@ -92,12 +92,12 @@ return `<a class="b" href="${wz(k)}">🚗 Waze</a><a class="b g" href="${g}">�
 const card=(it,cur)=>it?`<div class="card ${cur?"cur":""}"><div class="t">${it.em} ${it.s} – ${it.e}</div><b>${L_[it.k][0]}</b> <span class="mut">${L_[it.k][1]}</span><div>${it.a}</div>${it.n?`<span class="tag">${it.n}</span>`:""}<div class="row">${lk(it,it.k)}</div>${it.x?`<div class="mut" style="margin-top:8px">Optional: ${L_[it.x][0]}</div><div class="row">${lk({},it.x)}</div>`:""}</div>`:"";
 const sec=(t,it,c)=>it?`<h2>${t}</h2>`+card(it,c):"";
 const dn=["Fri","Sat","Sun"],ic=c=>c<1?"☀️":c<4?"⛅":c<50?"🌫️":c<70?"🌧️":c<80?"❄️":c<90?"🌦️":"⛈️";
-let W=null,tab=0,map;
+let W=null,tab=0,map,BD,fit=0;
 const wDay=i=>{if(!W||!W.daily)return"";const d=W.daily;return `<div>${dn[i]}<br>${ic(d.weather_code[i])}<br>${Math.round(d.temperature_2m_max[i])}°/${Math.round(d.temperature_2m_min[i])}°<br>💧${d.precipitation_probability_max[i]}%</div>`};
 const wNow=()=>W&&W.current?`<div><b>Now</b><br>${ic(W.current.weather_code)}<br>${Math.round(W.current.temperature_2m)}°</div>`:"";
 const homeBtn=()=>`<div class="card hero"><a href="${wz("airbnb")}">${COT}</a><h1>Take us home</h1><div class="row" style="justify-content:center">${lk({},"airbnb")}</div></div>`;
 function home(n){const T0=A[0].S,T1=A[A.length-1].E;
-if(n<T0)return `<div class="card"><div class="mut" style="text-align:center">Cotswolds weekend starts in</div><div class="big" id="cd" data-t="${T0}"></div></div>`+homeBtn();
+if(n<T0)return `<div class="card"><div class="mut" style="text-align:center">Cotswolds weekend starts in</div><div class="big" id="cd" data-t="${T0}"></div></div>`+(W&&W.daily?`<div class="wx">${wDay(0)+wDay(1)+wDay(2)}</div>`:"")+homeBtn();
 if(n>=T1)return `<div class="card hero">${SKI}<h1>Thank you for coming,<br>See you in Bansko ⛷️</h1><div class="big" id="cd" data-t="${+new Date("2027-03-11T00:00:00")}"></div><div class="mut">until 11 March</div></div>`;
 const c=A.find(i=>n>=i.S&&n<i.E),i0=A.indexOf(c);let p,x;
 if(c){p=A[i0-1];x=A[i0+1]}else{x=A.find(i=>i.S>n);p=A[A.indexOf(x)-1]}
@@ -106,13 +106,13 @@ let w=wNow();for(let i=ti;i<3;i++)w+=wDay(i);
 return `<h1>What's Now</h1>`+homeBtn()+(w?`<div class="wx">${w}</div>`:"")+(sl?`<div class="card hero">${MOON}<b>Sleeping… 😴</b></div>`:"")+sec("Previous",p)+sec("Now",c,1)+sec("Next",x)}
 function day(d,n){return `<h1>${["Friday","Saturday","Sunday"][d]} ${d+4} Dec</h1><div class="wx">${wDay(d)}</div>`+A.filter(i=>i.d==d).map(i=>card(i,n>=i.S&&n<i.E)).join("")}
 function render(){const n=NOW(),m=tab==4;$("#mapw").style.display=m?"block":"none";$("#app").style.display=m?"none":"block";
-if(m){if(map)setTimeout(()=>map.invalidateSize(),50)}else $("#app").innerHTML=tab?day(tab-1,n):home(n);
+if(m){if(map)setTimeout(()=>{map.invalidateSize();if(!fit){map.fitBounds(BD,{padding:[25,25]});fit=1}},50)}else $("#app").innerHTML=tab?day(tab-1,n):home(n);
 document.querySelectorAll("nav button").forEach((b,i)=>b.className=i==tab?"on":"")}
 $("#nav").innerHTML=["⏱️|Now","📅|Fri","📅|Sat","📅|Sun","🗺️|Map"].map((t,i)=>`<button onclick="tab=${i};render()"><span>${t.split("|")[0]}</span>${t.split("|")[1]}</button>`).join("");
 if(q.has("t")||q.has("test")){const b=document.createElement("div");b.style.cssText="background:#b8892b;color:#000;padding:6px;font:13px sans-serif;text-align:center";b.innerHTML='Test time: <input type="datetime-local" id="tt"> <button onclick="OFF=0;render()">Real time</button>';document.body.prepend(b);$("#tt").onchange=e=>{OFF=+new Date(e.target.value)-Date.now();render()}}
 try{map=L.map("map").setView([51.7,-2],9);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
 const ks=Object.keys(L_);ks.forEach(k=>L.marker([L_[k][3],L_[k][4]]).addTo(map).bindPopup(`<b>${L_[k][0]}</b><br>${L_[k][1]}<div class="row">${lk({},k)}</div>`));
-map.fitBounds(ks.map(k=>[L_[k][3],L_[k][4]]));map.locate().on("locationfound",e=>L.circleMarker(e.latlng,{radius:8}).addTo(map))}catch(e){}
+BD=ks.map(k=>[L_[k][3],L_[k][4]]);map.locate().on("locationfound",e=>L.circleMarker(e.latlng,{radius:8}).addTo(map))}catch(e){}
 const wu=(la,lo,x)=>`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&timezone=Europe%2FLondon&${x}`,J=async u=>{try{return await(await fetch(u)).json()}catch(e){}};
 (async()=>{W=await J(wu(51.68,-2.18,`current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&start_date=${D[0]}&end_date=${D[2]}`));render();
 navigator.geolocation&&navigator.geolocation.getCurrentPosition(async p=>{const c=await J(wu(p.coords.latitude,p.coords.longitude,"current=temperature_2m,weather_code"));if(c&&c.current&&W){W.current=c.current;render()}})})();
