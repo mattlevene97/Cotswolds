@@ -16,7 +16,7 @@ h1{font-size:26px;margin:6px 0;text-align:center}h2{font-size:15px;color:var(--m
 @media(prefers-color-scheme:dark){.t{color:#c9a8ee}}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 a.b{padding:7px 12px;border-radius:20px;background:#4b1e78;color:#fff;text-decoration:none;font:14px sans-serif}
-a.g{background:#1a73e8;color:#fff}a.c{background:#2e7d32;color:#fff}
+a.g{background:#7a4fb5;color:#fff}a.w3{background:#e11f26;color:#fff}a.c{background:#2e7d32;color:#fff}
 .tag{font:12px sans-serif;background:var(--gold);color:#1e1200;border-radius:10px;padding:2px 8px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--pur);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;padding:10px 0;background:none;border:0;color:#d9c9ee;font:12px sans-serif}
@@ -33,8 +33,9 @@ nav button.on{color:#f0cd6e;font-weight:bold}nav span{display:block;font-size:20
 .sf{animation:sf 4s linear infinite}@keyframes sf{to{transform:translateY(150px)}}
 .skr{animation:skr 5s linear infinite}@keyframes skr{from{transform:translate(160px,60px)}to{transform:translate(250px,140px)}}
 @media(prefers-reduced-motion:reduce){.sm,.tw,.sf,.skr{animation:none}}
-.me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px #1a73e855}
+.me{width:18px;height:18px;border-radius:50%;background:#7a4fb5;border:3px solid #fff;box-shadow:0 0 0 6px #7a4fb555}
 a.p{background:var(--pur);color:#fff;cursor:pointer}
+@media(prefers-color-scheme:dark){a.b{background:#6b3fa8}a.g{background:#9468cf}a.w3{background:#e11f26}}
 </style></head><body>
 <main id="app"></main><div id="mapw" style="display:none"><div id="map"></div></div><nav id="nav"></nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
@@ -44,7 +45,7 @@ const MOON='<svg viewBox="0 0 300 120"><rect width="300" height="120" fill="#1b1
 const SKI='<svg viewBox="0 0 300 150"><defs><linearGradient id="sq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fa8e0"/><stop offset="1" stop-color="#dfeefb"/></linearGradient></defs><rect width="300" height="150" rx="12" fill="url(#sq)"/><circle cx="48" cy="28" r="12" fill="#fff6c8"/><polygon points="0,110 70,48 130,100 190,34 300,120 300,150 0,150" fill="#c5d6ea"/><polygon points="40,150 150,38 270,150" fill="#f4f8fc"/><polygon points="150,38 128,70 146,64 160,80 172,62 186,72" fill="#fff"/><polygon points="150,38 270,150 190,150" fill="#dbe6f2"/><g fill="#2f5d3a"><polygon points="14,146 28,100 42,146"/><polygon points="40,146 52,112 64,146"/><polygon points="262,146 276,98 290,146"/></g><g class="skr"><path d="M-4 5 10 -3" stroke="#4b1e78" stroke-width="3"/><circle cx="3" cy="-8" r="4" fill="#b8892b"/><path d="M3 -4v8" stroke="#4b1e78" stroke-width="4"/></g><g fill="#fff"><circle class="sf" cx="60" cy="10" r="2"/><circle class="sf" cx="130" cy="0" r="2" style="animation-delay:1s"/><circle class="sf" cx="200" cy="8" r="2" style="animation-delay:2s"/><circle class="sf" cx="250" cy="0" r="2" style="animation-delay:.5s"/></g></svg>';
 const D=["2026-12-04","2026-12-05","2026-12-06"],$=s=>document.querySelector(s),q=new URLSearchParams(location.search);let OFF=q.get("t")?+new Date(q.get("t"))-Date.now():0;const NOW=()=>Date.now()+OFF;
 // key:[name,town,address(for Waze/Maps),lat,lon (map pin, approximate)]
-const L_={airbnb:["Airbnb","Avening","41 Nags Head Lane, Avening, Gloucestershire",51.679,-2.185],
+const L_={airbnb:["Airbnb","Avening","45 Nags Head Lane, Avening, Gloucestershire",51.679,-2.185],
 jolly:["Jolly Nice Farm","Frampton Mansell","Jolly Nice Farm Shop, Frampton Mansell, Stroud GL6 8HZ",51.722,-2.085],
 bell:["The Bell Inn","Avening","The Bell Inn, 29 High Street, Avening GL8 8NF",51.679,-2.186],
 henrys:["Henry's Bakehouse Cafe","Minchinhampton","Henry's Bakehouse Cafe, Minchinhampton",51.701,-2.189],
@@ -91,7 +92,7 @@ const e_=encodeURIComponent,ll=k=>/^[\d.,-]+$/.test(L_[k][2]);
 const wz=k=>"https://waze.com/ul?"+(ll(k)?"ll=":"q=")+e_(L_[k][2])+"&navigate=yes";
 const gm=k=>"https://www.google.com/maps/search/?api=1&query="+e_(L_[k][2]);
 function lk(it,k){let g=gm(k);if(it.via)g="https://www.google.com/maps/dir/?api=1&destination="+e_(L_.burford[2])+"&waypoints="+e_(L_[k][2]);
-return `<a class="b" href="${wz(k)}">🚗 Waze</a><a class="b g" href="${g}">📍 Maps</a>`+(it.p?`<a class="b c" href="tel:${it.p}">📞 Call</a>`:"")}
+return `<a class="b" href="${wz(k)}">🚗 Waze</a><a class="b g" href="${g}">📍 Maps</a>`+(k=="airbnb"?`<a class="b w3" href="https://what3words.com/safari.roadways.reeling">W3W</a><a class="b" href="airbnb-turn.jpg">📷 Pic</a>`:"")+(it.p?`<a class="b c" href="tel:${it.p}">📞 Call</a>`:"")}
 const G=k=>{try{return localStorage.getItem(k)||""}catch(e){return""}},P=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const F={tump:"A Neolithic long barrow, over 5,000 years old.",bibury:"Arlington Row began as a medieval wool store and became weavers' cottages in the 17th century. It's now National Trust.",burford:"A medieval wool town whose steep High Street runs down to the River Windrush.",tetbury:"The 17th-century Market House stands on stone pillars in the middle of town, and Highgrove is nearby.",nails:"A former cloth-mill town in a steep valley.",bell:"Avening's church has Norman origins and is linked by tradition to Queen Matilda, wife of William the Conqueror.",longstone:"A standing stone left from a Neolithic burial mound.",weigh:"Known for its 2-in-1 pie.",west:"Westonbirt Arboretum was started in 1829 by Robert Holford."};
@@ -119,7 +120,7 @@ const NE=[T(0,"21:30"),T(1,"10:30"),T(1,"20:30"),T(1,"22:00"),T(2,"12:00"),T(2,"
 const actN=n=>LN.filter(x=>n>=x[0]&&n<x[3]).map(x=>`<div class="card cur" style="background:#4b1e78;color:#fff"><b>😈 Naughty Note</b><div>${esc(x[2])}</div></div>`).join("");
 const newN=n=>LN.filter(o=>n>=o.t&&n-o.t<108e5).map(o=>`<details class="card cur"><summary><b>😈 A naughty note just unlocked. Tap to read</b></summary><b>Naughty Note for ${o.l}</b><br>${esc(o.x)}</details>`).join("");
 const nsec=(it,m,n)=>LN.filter(o=>o.it.includes(it.i)&&!(o.u&&n>=o.u)).map(o=>{const w={now:"this location",prev:"previous location",next:"next activity"}[m];if(n>=o.t)return `<details class="card" style="background:var(--bg)"><summary>😈 Tap here to see the naughty note for ${w}</summary><b>Naughty Note for ${o.l}</b><br>${esc(o.x)}</details>`;return m=="prev"?"":`<div class="mut" style="margin-top:8px">😈 Naughty Note for ${w} unlocks · <span class="ncd" data-t="${o.t}"></span></div>`}).join("");
-const notes=n=>`<h2>😈 Naughty Notes</h2><a class="b p" href="naughty-notes.ics">🔔 Add naughty notes notifications to your calendar?</a>`+LN.map(o=>n>=o.t?`<details class="card"><summary>😈 Naughty Note for ${o.l}</summary>${esc(o.x)}</details>`:`<div class="card mut">🔒 Naughty Note for ${o.l} unlocks ${o.w} · <span class="ncd" data-t="${o.t}"></span></div>`).join("");
+const notes=n=>`<h2>😈 Naughty Notes</h2><a class="b p" href="naughty-notes.ics">🔔 Add naughty notes notifications to your calendar</a>`+LN.map(o=>n>=o.t?`<details class="card"><summary>😈 Naughty Note for ${o.l}</summary>${esc(o.x)}</details>`:`<div class="card mut">🔒 Naughty Note for ${o.l} unlocks ${o.w} · <span class="ncd" data-t="${o.t}"></span></div>`).join("");
 function home(n){const T0=A[0].S,T1=A[A.length-1].E;
 if(n<T0)return `<div class="card"><div class="mut" style="text-align:center">Cotswolds weekend starts in</div><div class="big" id="cd" data-t="${T0}"></div></div>`+(W&&W.daily?`<div class="wx">${wDay(0)+wDay(1)+wDay(2)}</div>`+wLab(0):"")+homeBtn()+games()+notes(n);
 if(n>=T1)return `<div class="card hero">${SKI}<h1>Thank you for coming,<br>See you in Bansko ⛷️</h1><div class="big" id="cd" data-t="${+new Date("2027-03-11T00:00:00")}"></div><div class="mut">until 11 March</div><div class="row" style="justify-content:center"><a class="b g" href="https://www.ryanair.com">✈️ Book flights</a><a class="b" href="https://www.airbnb.co.uk/rooms/1339950619556163528?unique_share_id=7275d35f-cd41-4c4f-b850-9ccf43a2d8b0&amp;viralityEntryPoint=1&amp;s=76">🏠 View the Airbnb</a></div></div>`+pack();

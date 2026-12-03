@@ -1,122 +1,89 @@
 BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:-//Naughty Notes//EN
-CALSCALE:GREGORIAN
-METHOD:PUBLISH
+PRODID:-//Cotswolds//Naughty Notes//EN
 X-WR-CALNAME:Naughty Notes
-X-WR-TIMEZONE:Europe/London
 BEGIN:VEVENT
-DTSTART:20261204T200000Z
-DTEND:20261204T210000Z
+UID:naughty-0@cotswolds-trip
+SEQUENCE:1
 DTSTAMP:20261203T000000Z
-UID:naughtynote-bell@example.com
-CREATED:20261203T000000Z
-DESCRIPTION:I can't wait to put my Bell Inn you
-LAST-MODIFIED:20261203T000000Z
-LOCATION:The Bell Inn
-SEQUENCE:0
-STATUS:CONFIRMED
-SUMMARY:😈 Naughty Note - The Bell Inn
-TRANSP:OPAQUE
+DTSTART:20261204T201000Z
+DURATION:PT15M
+SUMMARY:😈 Naughty Note unlocked
+DESCRIPTION:Open the Cotswolds app
 BEGIN:VALARM
 ACTION:DISPLAY
-TRIGGER:PT0M
-DESCRIPTION:Naughty Note for the Bell Inn
+DESCRIPTION:Naughty Note unlocked
+TRIGGER:-PT10M
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-DTSTART:20261205T100000Z
-DTEND:20261205T110000Z
+UID:naughty-1@cotswolds-trip
+SEQUENCE:1
 DTSTAMP:20261203T000000Z
-UID:naughtynote-henrys@example.com
-CREATED:20261203T000000Z
-DESCRIPTION:Hopefully the pastry is cream filled with extra glaze
-LAST-MODIFIED:20261203T000000Z
-LOCATION:Henry's Bakehouse Cafe
-SEQUENCE:0
-STATUS:CONFIRMED
-SUMMARY:😈 Naughty Note - Henry's Bakehouse Cafe
-TRANSP:OPAQUE
+DTSTART:20261205T101000Z
+DURATION:PT15M
+SUMMARY:😈 Naughty Note unlocked
+DESCRIPTION:Open the Cotswolds app
 BEGIN:VALARM
 ACTION:DISPLAY
-TRIGGER:PT0M
-DESCRIPTION:Naughty Note for Henry's Bakehouse Cafe
+DESCRIPTION:Naughty Note unlocked
+TRIGGER:-PT10M
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-DTSTART:20261205T200000Z
-DTEND:20261205T210000Z
+UID:naughty-2@cotswolds-trip
+SEQUENCE:1
 DTSTAMP:20261203T000000Z
-UID:naughtynote-anniversary@example.com
-CREATED:20261203T000000Z
-DESCRIPTION:I can't believe it has been six months to the second at 8pm on 5th June\, I first saw that awkward girl at the comedy club. Little did I know then how perfect you would be for me. As the night grew\, I slowly realised how amazing you are and the feeling of love was already growing. Each and every date since I still have that feeling of loving you more and more. I cannot wait for the future and to see our infinite love keep growing. I know how great this is because through the good and the bad\, our love is always stronger at the end
-LAST-MODIFIED:20261203T000000Z
-LOCATION:Our 6-month anniversary
-SEQUENCE:0
-STATUS:CONFIRMED
-SUMMARY:😈 Naughty Note - Our 6-Month Anniversary
-TRANSP:OPAQUE
+DTSTART:20261205T201000Z
+DURATION:PT15M
+SUMMARY:😈 Naughty Note unlocked
+DESCRIPTION:Open the Cotswolds app
 BEGIN:VALARM
 ACTION:DISPLAY
-TRIGGER:PT0M
-DESCRIPTION:Naughty Note for our 6-month anniversary
+DESCRIPTION:Naughty Note unlocked
+TRIGGER:-PT10M
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-DTSTART:20261205T213000Z
-DTEND:20261205T223000Z
+UID:naughty-3@cotswolds-trip
+SEQUENCE:1
 DTSTAMP:20261203T000000Z
-UID:naughtynote-cat@example.com
-CREATED:20261203T000000Z
-DESCRIPTION:Let's eat quick so I can put my face in the Cat's Custard Pot
-LAST-MODIFIED:20261203T000000Z
-LOCATION:The Cat and Custard Pot
-SEQUENCE:0
-STATUS:CONFIRMED
-SUMMARY:😈 Naughty Note - The Cat and Custard Pot
-TRANSP:OPAQUE
+DTSTART:20261205T214000Z
+DURATION:PT15M
+SUMMARY:😈 Naughty Note unlocked
+DESCRIPTION:Open the Cotswolds app
 BEGIN:VALARM
 ACTION:DISPLAY
-TRIGGER:PT0M
-DESCRIPTION:Naughty Note for the Cat and Custard Pot
+DESCRIPTION:Naughty Note unlocked
+TRIGGER:-PT10M
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-DTSTART:20261206T100000Z
-DTEND:20261206T120000Z
+UID:naughty-4@cotswolds-trip
+SEQUENCE:1
 DTSTAMP:20261203T000000Z
-UID:naughtynote-drive@example.com
-CREATED:20261203T000000Z
-DESCRIPTION:After all this time driving you\, I think you should ride me
-LAST-MODIFIED:20261203T000000Z
-LOCATION:Cotswold's Scenic Drive
-SEQUENCE:0
-STATUS:CONFIRMED
-SUMMARY:😈 Naughty Note - Cotswold's Scenic Drive
-TRANSP:OPAQUE
+DTSTART:20261206T101000Z
+DURATION:PT15M
+SUMMARY:😈 Naughty Note unlocked
+DESCRIPTION:Open the Cotswolds app
 BEGIN:VALARM
 ACTION:DISPLAY
-TRIGGER:PT0M
-DESCRIPTION:Naughty Note for Cotswold's Scenic Drive
+DESCRIPTION:Naughty Note unlocked
+TRIGGER:-PT10M
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-DTSTART:20261206T163000Z
-DTEND:20261206T183000Z
+UID:naughty-5@cotswolds-trip
+SEQUENCE:1
 DTSTAMP:20261203T000000Z
-UID:naughtynote-football@example.com
-CREATED:20261203T000000Z
-DESCRIPTION:Hopefully both Spurs and I can sneak one round the back
-LAST-MODIFIED:20261203T000000Z
-LOCATION:The Nightingale
-SEQUENCE:0
-STATUS:CONFIRMED
-SUMMARY:😈 Naughty Note - Football
-TRANSP:OPAQUE
+DTSTART:20261206T164000Z
+DURATION:PT15M
+SUMMARY:😈 Naughty Note unlocked
+DESCRIPTION:Open the Cotswolds app
 BEGIN:VALARM
 ACTION:DISPLAY
-TRIGGER:PT0M
-DESCRIPTION:Naughty Note for football
+DESCRIPTION:Naughty Note unlocked
+TRIGGER:-PT10M
 END:VALARM
 END:VEVENT
 END:VCALENDAR
